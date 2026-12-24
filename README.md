@@ -2,6 +2,8 @@
 
 <img src="Resources/AppIcon.png" width="128" align="right" alt="PimPid icon">
 
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-6F4E37?logo=ko-fi&logoColor=white)](https://ko-fi.com/ptmpn)
+
 A macOS menubar app that fixes text typed in the wrong keyboard layout: **Thai (Kedmanee) ⇄ English (US)**.
 
 ```
@@ -34,7 +36,7 @@ Menubar icon: blue = on · yellow = paused · red = permission missing · green 
 
 ### Option A: download the release
 
-1. Download `PimPid-1.0.zip` from the [Releases](../../releases) page and unzip it.
+1. Download `PimPid-0.1-beta.zip` from the [Releases](../../releases) page and unzip it.
 2. Move **PimPid.app** to `/Applications`.
 3. The app is not notarized, so macOS blocks the first launch. Clear the quarantine flag once:
    ```bash
@@ -95,3 +97,7 @@ swift Tools/make_icon.swift Resources/AppIcon.png        # regenerate the icon
 
 Layout: `Sources/LayoutMap.swift` (Kedmanee ⇄ QWERTY tables), `Detector.swift` (is this a real word?),
 `Keyboard.swift` (event tap, typing, revert), `main.swift` (menubar, Services).
+
+## Support
+
+PimPid is free and open source. If it saves you from retyping, you can support its development on [Ko-fi](https://ko-fi.com/ptmpn). Thank you!

@@ -12,6 +12,6 @@ lipo -create build/PimPid-arm64 build/PimPid-x86_64 -output "$APP/Contents/MacOS
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 codesign --force --sign - "$APP"
-ditto -c -k --keepParent "$APP" "release/PimPid-$VERSION.zip"
+ditto -c -k --keepParent "$APP" "release/PimPid-$VERSION-beta.zip"
 rm -rf "$APP"
-shasum -a 256 "release/PimPid-$VERSION.zip" | tee "release/PimPid-$VERSION.zip.sha256"
+shasum -a 256 "release/PimPid-$VERSION-beta.zip" | tee "release/PimPid-$VERSION-beta.zip.sha256"
