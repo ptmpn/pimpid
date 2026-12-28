@@ -44,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let keyTap = KeyTap()
     private var retryTimer: Timer?
     private var flashing = false
+    private var ignoredWindow: IgnoredWordsController?
 
     private let defaultExcluded = ["com.apple.Terminal", "com.googlecode.iterm2", "com.apple.dt.Xcode", "com.microsoft.VSCode"]
 
@@ -53,7 +54,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         loadSettings()
 
         keyTap.onCorrection = { [weak self] in self?.flash() }
-        keyTap.onIgnoredChanged = { [weak self] in self?.saveSettings() }
+        keyTap.onIgnoredChanged = { [weak self] in
+            guard let self else { return }
+            self.saveSettings()
+            self.ignoredWindow?.reload(self.keyTap.ignored)
+        }
         keyTap.onConvertSelection = { [weak self] in self?.convertSelection() }
 
         menu.delegate = self
@@ -170,7 +175,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let conv = NSMenuItem(title: "Convert selected text      ⌃⌥Space", action: #selector(convertSelectionMenu), keyEquivalent: "")
         menu.addItem(conv)
-        let rev = NSMenuItem(title: "Revert last correction      ⌃⌥Z", action: #selector(revertMenu), keyEquivalent: "")
+        let rev = NSMenuItem(title: "Revert last correction      ⌫ or ⌃⌥Z", action: #selector(revertMenu), keyEquivalent: "")
         rev.isEnabled = keyTap.last != nil
         menu.addItem(rev)
         menu.addItem(.separator())
@@ -181,9 +186,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ex.state = keyTap.excludedApps.contains(id) ? .on : .off
             menu.addItem(ex)
         }
-        let clear = NSMenuItem(title: "Forget \(keyTap.ignored.count) ignored word(s)", action: #selector(clearIgnored), keyEquivalent: "")
-        clear.isEnabled = !keyTap.ignored.isEmpty
-        menu.addItem(clear)
+        let manage = NSMenuItem(title: "Manage ignored words… (\(keyTap.ignored.count))", action: #selector(manageIgnored), keyEquivalent: "")
+        menu.addItem(manage)
         menu.addItem(.separator())
 
         let login = NSMenuItem(title: "Launch at login", action: #selector(toggleLogin), keyEquivalent: "")
@@ -206,7 +210,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if keyTap.excludedApps.contains(id) { keyTap.excludedApps.remove(id) } else { keyTap.excludedApps.insert(id) }
         saveSettings()
     }
-    @objc private func clearIgnored() { keyTap.ignored.removeAll(); saveSettings() }
+    @objc private func manageIgnored() {
+        if ignoredWindow == nil {
+            ignoredWindow = IgnoredWordsController(words: keyTap.ignored) { [weak self] set in
+                self?.keyTap.ignored = set
+                self?.saveSettings()
+            }
+        } else {
+            ignoredWindow?.reload(keyTap.ignored)
+        }
+        ignoredWindow?.show()
+    }
     @objc private func revertMenu() { keyTap.revert() }
     @objc private func convertSelectionMenu() {
         // Let the menu close and focus return to the app first.

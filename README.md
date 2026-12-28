@@ -18,7 +18,7 @@ l;ylfu  →  สวัสดี
 | **Right-click** | Select text → right-click → **Services → Convert Thai/English Layout**. Also *Copy as Thai/English Layout* (read-only text) and *Revert PimPid Correction*. |
 | **Hotkey** | **⌃⌥Space** converts the current selection in any app (even ones without Services). |
 | **Auto-correct** | When you finish a word (Space / Return / Tab), or **pause typing for ~0.7 s** (Thai has no spaces), a word of 3+ characters that is not a real word in the layout you typed in, but *is* one in the other layout, is replaced and your keyboard layout switches. |
-| **Revert** | **⌃⌥Z** or menubar → *Revert last correction*. Works even after typing a few more characters. The word is then never auto-corrected again. |
+| **Revert** | Press **Backspace** right after a correction to undo it. Later: **⌃⌥Z** or menubar → *Revert last correction*. Works even after typing a few more characters. The word is then never auto-corrected again. |
 | **Menubar** | Pause auto-correct, set minimum word length (3–6), exclude apps, launch at login. |
 
 English words are checked with the macOS spell checker, Thai words with the macOS Dictionary.
@@ -56,11 +56,10 @@ Needs Xcode or the Command Line Tools (`xcode-select --install`).
 
 ```bash
 git clone <this repo> && cd pimpid
-./build.sh --install        # builds, copies to ~/Applications and launches
+./build.sh --install        # builds, copies to /Applications and launches
 ```
 
-Then grant the two permissions as above. The app lives in `~/Applications`, which the permission
-file-picker does not open by default: drag `PimPid.app` into the list, or copy it to `/Applications`.
+Then grant the two permissions as above (use **+** in each list and pick PimPid from `/Applications`).
 
 Every rebuild changes the ad-hoc signature, so macOS may ask you to re-grant the permissions.
 
@@ -75,7 +74,7 @@ do not show Services at all; use ⌃⌥Space and ⌃⌥Z there.
 
 - Terminal, iTerm, Xcode, VS Code and JetBrains IDEs are excluded from auto-correct by default.
   Use the menubar item *Don't auto-correct in …* to exclude other apps.
-- Wrongly corrected a word? Revert it once and it is remembered. *Forget ignored words* in the menu clears the list.
+- Wrongly corrected a word? Revert it once and it is remembered. Open **Manage ignored words…** in the menu to view, add or remove them.
 - Password fields are never seen by the app (macOS blocks key listening there).
 
 ## Troubleshooting
@@ -88,7 +87,7 @@ do not show Services at all; use ⌃⌥Space and ⌃⌥Z there.
 
 ```bash
 ./build.sh                 # build build/PimPid.app
-./build.sh --install       # build, install to ~/Applications, launch
+./build.sh --install       # build, install to /Applications, launch
 ./release.sh               # universal build → release/PimPid-<version>.zip (+ sha256)
 build/PimPid.app/Contents/MacOS/PimPid --selftest        # conversion + detection tests
 build/PimPid.app/Contents/MacOS/PimPid --convert "l;ylfu"

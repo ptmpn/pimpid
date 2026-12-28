@@ -79,6 +79,7 @@ final class KeyTap {
         let from: Lang
         let to: Lang
         var tail: String = ""     // what the user typed after the correction
+        let at = Date()           // when the correction was made
     }
 
     // Settings (owned by AppDelegate)
@@ -170,6 +171,11 @@ final class KeyTap {
 
         switch code {
         case kVK_Delete:
+            // Backspace right after an auto-correction undoes it.
+            if let l = last, l.tail.isEmpty, buffer.isEmpty, Date().timeIntervalSince(l.at) < 5 {
+                revert()
+                return nil
+            }
             if !buffer.isEmpty { buffer.removeLast() }
             else if var l = last, !l.tail.isEmpty { l.tail.removeLast(); last = l }
             else { last = nil }
