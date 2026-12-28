@@ -45,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var retryTimer: Timer?
     private var flashing = false
     private var ignoredWindow: IgnoredWordsController?
+    private let permissionsWindow = PermissionsController()
 
     private let defaultExcluded = ["com.apple.Terminal", "com.googlecode.iterm2", "com.apple.dt.Xcode", "com.microsoft.VSCode"]
 
@@ -75,8 +76,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.keyTap.resetBuffer()
         }
 
-        requestPermissions()
         tryStartTap()
+        if !permissionsGranted() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.permissionsWindow.show() }
+        }
         retryTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tryStartTap() }
         refreshIcon()
     }
@@ -101,15 +104,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: permissions and icon
 
-    private func requestPermissions() {
-        let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        _ = AXIsProcessTrustedWithOptions(opts)
-        if !CGPreflightListenEventAccess() { _ = CGRequestListenEventAccess() }
-    }
-
     private func tryStartTap() {
         // Only create the tap once macOS has really granted access; a tap made earlier can stay deaf.
-        let trusted = AXIsProcessTrusted() && CGPreflightListenEventAccess()
+        let trusted = permissionsGranted()
         if trusted, !keyTap.isRunning { _ = keyTap.start() }
         if !trusted, keyTap.isRunning { keyTap.stop() }
         refreshIcon()
@@ -140,7 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refreshIcon()
 
         let status: String
-        if !keyTap.isRunning { status = "⚠︎ Needs Accessibility + Input Monitoring permission" }
+        if !keyTap.isRunning { status = "⚠︎ Needs permission: choose Grant permissions…" }
         else if keyTap.autoCorrect { status = "Auto-correct is on" }
         else { status = "Auto-correct is paused" }
         let head = NSMenuItem(title: status, action: nil, keyEquivalent: "")
@@ -194,7 +191,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(login)
         if !keyTap.isRunning {
-            menu.addItem(NSMenuItem(title: "Open Privacy settings…", action: #selector(openPrivacy), keyEquivalent: ""))
+            menu.addItem(NSMenuItem(title: "Grant permissions…", action: #selector(showPermissions), keyEquivalent: ""))
         }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
@@ -232,9 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             else { try SMAppService.mainApp.register() }
         } catch { NSSound.beep() }
     }
-    @objc private func openPrivacy() {
-        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
-    }
+    @objc private func showPermissions() { permissionsWindow.show() }
 
     // MARK: convert selection (hotkey / menu)
 

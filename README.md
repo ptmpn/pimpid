@@ -44,7 +44,7 @@ Menubar icon: blue = on · yellow = paused · red = permission missing · green 
    ```
    (or right-click the app → **Open** → **Open**).
 4. Open PimPid. A menubar icon appears (no Dock icon).
-5. Grant permissions in **System Settings → Privacy & Security**, adding PimPid to both:
+5. Grant permissions. PimPid shows a window with a button for each; or go to **System Settings → Privacy & Security** yourself and add PimPid to both:
    - **Accessibility**
    - **Input Monitoring**
 
